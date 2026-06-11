@@ -1,0 +1,48 @@
+@startuml 17_seq_uc01_cadastro
+title Diagrama de Sequência (Projeto) - Realização do UC-01 Manter Cadastro de Clientes e Veículos
+
+actor "Atendente" as atendente
+participant ":ClienteController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":ClienteService" as svc
+participant ":ClienteRepository" as crepo
+participant ":VeiculoRepository" as vrepo
+database "PostgreSQL" as db
+
+atendente -> ctrl : POST /clientes\n{nome, cpf, telefone, email, veiculos[]}
+activate ctrl
+ctrl -> facade : cadastrarCliente(dto)
+activate facade
+facade -> svc : cadastrar(dto)
+activate svc
+svc -> crepo : existePorCpf(cpf)
+activate crepo
+crepo -> db : SELECT ...
+crepo --> svc : false
+deactivate crepo
+svc -> crepo : save(cliente)
+activate crepo
+crepo -> db : INSERT
+crepo --> svc : cliente
+deactivate crepo
+
+loop para cada veículo informado
+  svc -> vrepo : existePorPlaca(placa)
+  activate vrepo
+  vrepo --> svc : false
+  deactivate vrepo
+  note right of svc : Todo veículo é vinculado\na exatamente um cliente
+  svc -> vrepo : save(veiculo[cliente])
+  activate vrepo
+  vrepo -> db : INSERT
+  vrepo --> svc : veiculo
+  deactivate vrepo
+end
+
+svc --> facade : cliente
+deactivate svc
+facade --> ctrl : ClienteDTO
+deactivate facade
+ctrl --> atendente : 201 Created
+deactivate ctrl
+@enduml

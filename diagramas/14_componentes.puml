@@ -1,0 +1,53 @@
+@startuml 14_componentes
+!pragma layout smetana
+title Diagrama de Componentes - Instância da API OficinaTech
+skinparam componentStyle rectangle
+
+interface "REST API\n(JSON/HTTP)" as restapi
+interface "IOficinaFacade" as ifacade
+interface "IAgendamentoService" as iag
+interface "IOrdemServicoService" as ios
+interface "IPagamentoService" as ipg
+interface "INotificacaoService" as inot
+interface "IRepositorios\n(JPA)" as irepo
+interface "API Gateway\nPagamento" as igw
+interface "SMTP/API\nE-mail" as imail
+
+component "Web Controllers" as ctrl
+component "OficinaFacade" as facade <<Facade>>
+component "AgendamentoService" as agsvc
+component "OrdemServico/Orcamento/\nEstoqueService" as ossvc
+component "PagamentoService" as pgsvc
+component "NotificacaoService" as notsvc
+component "Camada de Persistência\n(Spring Data JPA)" as repo
+component "Adapter Gateway\nPagamento" as gwadp
+component "Adapter E-mail" as mailadp
+
+database "PostgreSQL" as db
+database "Redis" as redis
+
+restapi - ctrl
+ctrl ..> ifacade : requer
+ifacade - facade
+
+facade ..> iag : requer
+facade ..> ios : requer
+facade ..> ipg : requer
+facade ..> inot : requer
+iag - agsvc
+ios - ossvc
+ipg - pgsvc
+inot - notsvc
+
+agsvc ..> irepo
+ossvc ..> irepo
+pgsvc ..> irepo
+irepo - repo
+repo --> db
+agsvc --> redis : cache
+
+pgsvc ..> igw : requer
+igw - gwadp
+notsvc ..> imail : requer
+imail - mailadp
+@enduml

@@ -1,0 +1,29 @@
+@startuml 07_dss_uc06_executar
+title DSS - UC-06 Executar Serviço
+skinparam sequenceMessageAlign center
+
+actor "Mecânico" as mecanico
+participant ":Sistema\nOficinaTech" as sistema
+
+mecanico -> sistema : iniciarExecucao(osId)
+activate sistema
+sistema --> mecanico : execucaoIniciada
+deactivate sistema
+
+loop para cada peça aplicada
+  mecanico -> sistema : aplicarPeca(osId, pecaId, quantidade)
+  activate sistema
+  alt estoque suficiente
+    sistema --> mecanico : pecaAplicada(estoqueAtualizado)
+  else estoque insuficiente
+    sistema --> mecanico : osAguardandoPecas
+  end
+  deactivate sistema
+end
+
+mecanico -> sistema : concluirServicos(osId)
+activate sistema
+sistema --> mecanico : osFinalizada
+sistema ->> sistema : notificarCliente(servicoConcluido)
+deactivate sistema
+@enduml

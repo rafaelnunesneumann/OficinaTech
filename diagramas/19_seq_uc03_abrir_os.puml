@@ -1,0 +1,40 @@
+@startuml 19_seq_uc03_abrir_os
+title Diagrama de Sequência (Projeto) - Realização do UC-03 Abrir Ordem de Serviço
+
+actor "Atendente" as atendente
+participant ":OrdemServicoController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":OrdemServicoService" as svc
+participant ":AgendamentoRepository" as arepo
+participant "ag:Agendamento" as ag
+participant ":OrdemServicoRepository" as osrepo
+database "PostgreSQL" as db
+
+atendente -> ctrl : POST /ordens-servico\n{agendamentoId, descricaoProblema}
+activate ctrl
+ctrl -> facade : abrirOrdemServico(dto)
+activate facade
+facade -> svc : abrir(agendamentoId, descricaoProblema)
+activate svc
+svc -> arepo : findById(agendamentoId)
+activate arepo
+arepo --> svc : ag
+deactivate arepo
+svc -> ag : iniciarAtendimento()
+activate ag
+ag --> svc : status = EM_ATENDIMENTO
+deactivate ag
+svc -> svc : criarOS(ag.veiculo, ag.mecanico,\ndescricaoProblema)
+note right of svc : Status inicial: ABERTA\nNúmero sequencial gerado
+svc -> osrepo : save(os)
+activate osrepo
+osrepo -> db : INSERT
+osrepo --> svc : os
+deactivate osrepo
+svc --> facade : os
+deactivate svc
+facade --> ctrl : OrdemServicoDTO
+deactivate facade
+ctrl --> atendente : 201 Created\n{numero, status}
+deactivate ctrl
+@enduml

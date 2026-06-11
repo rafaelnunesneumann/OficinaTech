@@ -1,0 +1,44 @@
+@startuml 24_seq_uc08_estoque
+title Diagrama de Sequência (Projeto) - Realização do UC-08 Gerenciar Estoque de Peças
+
+actor "Gerente" as gerente
+participant ":EstoqueController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":EstoqueService" as svc
+participant ":PecaRepository" as repo
+participant "peca:Peca" as peca
+database "PostgreSQL" as db
+
+gerente -> ctrl : POST /pecas/{id}/entradas\n{quantidade, custoUnitario}
+activate ctrl
+ctrl -> facade : registrarEntradaEstoque(dto)
+activate facade
+facade -> svc : registrarEntrada(pecaId, qtd, custo)
+activate svc
+svc -> repo : findById(pecaId)
+activate repo
+repo -> db : SELECT ...
+repo --> svc : peca
+deactivate repo
+svc -> peca : reporEstoque(qtd)
+activate peca
+peca --> svc : quantidadeAtualizada
+deactivate peca
+svc -> repo : save(peca)
+activate repo
+repo -> db : UPDATE
+repo --> svc : peca
+deactivate repo
+
+opt quantidadeEstoque < estoqueMinimo
+  svc -> svc : gerarAlertaEstoqueBaixo(peca)
+  note right of svc : Alerta exibido no painel\ndo gerente
+end
+
+svc --> facade : peca
+deactivate svc
+facade --> ctrl : PecaDTO
+deactivate facade
+ctrl --> gerente : 200 OK\n{quantidadeEstoque}
+deactivate ctrl
+@enduml

@@ -1,0 +1,40 @@
+@startuml 18_seq_uc02_agendar
+title Diagrama de Sequência (Projeto) - Realização do UC-02 Agendar Serviço
+
+actor "Cliente" as cliente
+participant ":AgendamentoController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":AgendamentoService" as svc
+participant ":AgendamentoRepository" as repo
+participant ":NotificacaoService" as notif
+database "PostgreSQL" as db
+
+cliente -> ctrl : POST /agendamentos\n{clienteId, veiculoId, servicoId, dataHora}
+activate ctrl
+ctrl -> facade : confirmarAgendamento(dto)
+activate facade
+facade -> svc : confirmar(clienteId, veiculoId,\nservicoId, dataHora)
+activate svc
+svc -> repo : existeConflito(dataHora, servicoId)
+activate repo
+repo -> db : SELECT ...
+repo --> svc : false
+deactivate repo
+note right of svc : Há vaga e\nmecânico disponível
+svc -> svc : alocarMecanico(dataHora)
+svc -> repo : save(agendamento[CONFIRMADO])
+activate repo
+repo -> db : INSERT
+repo --> svc : agendamento
+deactivate repo
+svc --> facade : agendamento
+deactivate svc
+facade ->> notif : enviarConfirmacao(agendamento)
+activate notif
+notif -->> facade
+deactivate notif
+facade --> ctrl : AgendamentoDTO
+deactivate facade
+ctrl --> cliente : 201 Created\n{numero, dataHora, mecanico}
+deactivate ctrl
+@enduml

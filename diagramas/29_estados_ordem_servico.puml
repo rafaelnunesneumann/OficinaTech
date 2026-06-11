@@ -1,0 +1,31 @@
+@startuml 29_estados_ordem_servico
+!pragma layout smetana
+title Diagrama de Estados - Ordem de Serviço
+
+[*] --> Aberta : abrirOS()\n[UC-03]
+
+Aberta --> EmDiagnostico : iniciarDiagnostico()\n[mecânico alocado]
+EmDiagnostico --> AguardandoAprovacao : registrarOrcamento()
+
+AguardandoAprovacao --> Aprovada : aprovarOrcamento()\n[dentro da validade]
+AguardandoAprovacao --> Cancelada : recusarOrcamento()
+AguardandoAprovacao --> Cancelada : after(7 dias)\n/ expirarOrcamento()
+
+Aprovada --> EmExecucao : iniciarExecucao()
+
+state EmExecucao {
+  [*] --> Executando
+  Executando --> AguardandoPecas : aplicarPeca()\n[estoque insuficiente]
+  AguardandoPecas --> Executando : entradaEstoque()
+}
+
+EmExecucao --> Finalizada : concluirServicos()\n/ notificarCliente()
+
+Finalizada --> Faturada : registrarPagamento()\n[saldo quitado]
+Faturada --> Entregue : entregarVeiculo()
+Entregue --> [*]
+
+Aberta --> Cancelada : cancelar()
+EmDiagnostico --> Cancelada : cancelar()
+Cancelada --> [*]
+@enduml

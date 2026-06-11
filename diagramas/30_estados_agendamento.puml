@@ -1,0 +1,19 @@
+@startuml 30_estados_agendamento
+!pragma layout smetana
+title Diagrama de Estados - Agendamento
+
+[*] --> Solicitado : solicitarAgendamento()
+
+Solicitado --> Confirmado : confirmar()\n[vaga e mecânico disponíveis]\n/ notificarCliente()
+Solicitado --> Cancelado : cancelar()\n[sem disponibilidade]
+
+Confirmado --> EmAtendimento : registrarChegada()\n/ abrirOS()
+Confirmado --> Cancelado : cancelar()\n[até 24h antes]
+Confirmado --> NaoCompareceu : after(dataHora + 1h)\n[cliente ausente]
+
+EmAtendimento --> Concluido : concluirAtendimento()
+
+Concluido --> [*]
+Cancelado --> [*]
+NaoCompareceu --> [*]
+@enduml

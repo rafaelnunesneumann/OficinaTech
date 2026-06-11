@@ -1,0 +1,30 @@
+@startuml 08_dss_uc07_pagamento
+title DSS - UC-07 Registrar Pagamento
+skinparam sequenceMessageAlign center
+
+actor "Atendente" as atendente
+participant ":Sistema\nOficinaTech" as sistema
+actor "Gateway de\nPagamento" as gateway
+
+atendente -> sistema : consultarSaldoDevedor(osId)
+activate sistema
+sistema --> atendente : saldoDevedor(valor)
+deactivate sistema
+
+atendente -> sistema : registrarPagamento(osId, formaPagamento,\nvalor, dadosCartao)
+activate sistema
+note right of sistema
+  OS deve estar FINALIZADA
+end note
+
+alt formaPagamento = CARTÃO
+  sistema -> gateway : autorizarTransacao(valor, dadosCartao)
+  activate gateway
+  gateway --> sistema : codigoAutorizacao
+  deactivate gateway
+end
+
+sistema --> atendente : pagamentoRegistrado(recibo, osFaturada)
+sistema ->> sistema : notificarCliente(reciboPorEmail)
+deactivate sistema
+@enduml

@@ -1,0 +1,39 @@
+@startuml 26_seq_uc10_notificar
+title Diagrama de Sequência (Projeto) - Realização do UC-10 Notificar Cliente
+
+participant ":OficinaFacade" as facade
+participant ":NotificacaoService" as svc
+participant ":NotificacaoRepository" as repo
+participant ":EmailAdapter" as adapter
+participant "Serviço de\nE-mail" as mail <<externo>>
+database "PostgreSQL" as db
+
+facade ->> svc : notificar(cliente, evento, dados)
+activate svc
+note right of svc : Invocado pelos UC-02, UC-04,\nUC-06 e UC-07 (<<include>>).\nChamada assíncrona: não bloqueia\no fluxo principal.
+svc -> svc : montarMensagem(evento, dados)
+svc -> repo : save(notificacao[enviada=false])
+activate repo
+repo -> db : INSERT
+repo --> svc : notificacao
+deactivate repo
+svc -> adapter : enviar(destinatario, assunto, corpo)
+activate adapter
+adapter -> mail : SMTP/API
+activate mail
+
+alt envio bem-sucedido
+  mail --> adapter : 250 OK
+  adapter --> svc : sucesso
+  svc -> repo : atualizar(enviada = true)
+else falha no envio
+  mail --> adapter : erro
+  deactivate mail
+  adapter --> svc : falha
+  deactivate adapter
+  svc -> svc : agendarReenvio(notificacao)
+  note right of svc : Nova tentativa com\nbackoff exponencial
+end
+
+deactivate svc
+@enduml

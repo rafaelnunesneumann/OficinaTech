@@ -1,0 +1,21 @@
+@startuml 02_dss_uc01_cadastro
+title DSS - UC-01 Manter Cadastro de Clientes e Veículos
+skinparam sequenceMessageAlign center
+
+actor "Atendente" as atendente
+participant ":Sistema\nOficinaTech" as sistema
+
+atendente -> sistema : cadastrarCliente(nome, cpf, telefone, email)
+activate sistema
+note right of sistema : Valida CPF único
+sistema --> atendente : clienteCadastrado(clienteId)
+deactivate sistema
+
+loop para cada veículo do cliente
+  atendente -> sistema : adicionarVeiculo(clienteId, placa,\nmarca, modelo, ano, km)
+  activate sistema
+  note right of sistema : Valida placa única;\nveículo vinculado a\nexatamente um cliente
+  sistema --> atendente : veiculoVinculado(veiculoId)
+  deactivate sistema
+end
+@enduml

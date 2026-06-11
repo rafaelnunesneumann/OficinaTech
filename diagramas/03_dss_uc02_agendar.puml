@@ -1,0 +1,22 @@
+@startuml 03_dss_uc02_agendar
+title DSS - UC-02 Agendar Serviço
+skinparam sequenceMessageAlign center
+
+actor "Cliente" as cliente
+participant ":Sistema\nOficinaTech" as sistema
+
+cliente -> sistema : solicitarAgendamento(veiculoId, servicoId, dataDesejada)
+activate sistema
+sistema --> cliente : horariosDisponiveis
+deactivate sistema
+
+cliente -> sistema : confirmarAgendamento(clienteId, veiculoId,\nservicoId, dataHora)
+activate sistema
+note right of sistema
+  Valida disponibilidade
+  de vaga e de mecânico
+end note
+sistema --> cliente : agendamentoConfirmado(numero, dataHora, mecanico)
+sistema ->> sistema : notificarCliente(emailConfirmacao)
+deactivate sistema
+@enduml

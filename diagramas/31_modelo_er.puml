@@ -1,0 +1,144 @@
+@startuml 31_modelo_er
+!pragma layout smetana
+title Modelo de Dados (Esquema Relacional) - OficinaTech
+hide circle
+
+entity "cliente" as cliente {
+  * id : BIGSERIAL <<PK>>
+  --
+  * nome : VARCHAR(120)
+  * cpf : VARCHAR(11) <<UNIQUE>>
+  telefone : VARCHAR(20)
+  * email : VARCHAR(120)
+}
+
+entity "veiculo" as veiculo {
+  * id : BIGSERIAL <<PK>>
+  --
+  * cliente_id : BIGINT <<FK>>
+  * placa : VARCHAR(8) <<UNIQUE>>
+  * marca : VARCHAR(60)
+  * modelo : VARCHAR(60)
+  * ano : INT
+  quilometragem : INT
+}
+
+entity "funcionario" as funcionario {
+  * id : BIGSERIAL <<PK>>
+  --
+  * tipo : VARCHAR(20) <<discriminador>>
+  * nome : VARCHAR(120)
+  * cpf : VARCHAR(11) <<UNIQUE>>
+  * login : VARCHAR(60) <<UNIQUE>>
+  * senha_hash : VARCHAR(255)
+  especialidade : VARCHAR(60)
+}
+
+entity "servico" as servico {
+  * id : BIGSERIAL <<PK>>
+  --
+  * descricao : VARCHAR(120)
+  * preco_base : NUMERIC(10,2)
+  * tempo_estimado_min : INT
+}
+
+entity "peca" as peca {
+  * id : BIGSERIAL <<PK>>
+  --
+  * codigo : VARCHAR(30) <<UNIQUE>>
+  * descricao : VARCHAR(120)
+  * preco_venda : NUMERIC(10,2)
+  * quantidade_estoque : INT
+  * estoque_minimo : INT
+  * versao : BIGINT <<lock otimista>>
+}
+
+entity "agendamento" as agendamento {
+  * id : BIGSERIAL <<PK>>
+  --
+  * cliente_id : BIGINT <<FK>>
+  * veiculo_id : BIGINT <<FK>>
+  * servico_id : BIGINT <<FK>>
+  * mecanico_id : BIGINT <<FK>>
+  * data_hora : TIMESTAMPTZ
+  * status : VARCHAR(20)
+}
+
+entity "ordem_servico" as os {
+  * id : BIGSERIAL <<PK>>
+  --
+  * numero : VARCHAR(20) <<UNIQUE>>
+  * veiculo_id : BIGINT <<FK>>
+  * mecanico_id : BIGINT <<FK>>
+  agendamento_id : BIGINT <<FK>>
+  * data_abertura : TIMESTAMPTZ
+  descricao_problema : TEXT
+  * status : VARCHAR(25)
+  * versao : BIGINT <<lock otimista>>
+}
+
+entity "orcamento" as orcamento {
+  * id : BIGSERIAL <<PK>>
+  --
+  * ordem_servico_id : BIGINT <<FK,UNIQUE>>
+  * data_emissao : TIMESTAMPTZ
+  * data_validade : TIMESTAMPTZ
+  data_aprovacao : TIMESTAMPTZ
+  * valor_total : NUMERIC(10,2)
+  * status : VARCHAR(20)
+}
+
+entity "item_servico" as itemserv {
+  * id : BIGSERIAL <<PK>>
+  --
+  * ordem_servico_id : BIGINT <<FK>>
+  * servico_id : BIGINT <<FK>>
+  * quantidade : INT
+  * valor_unitario : NUMERIC(10,2)
+}
+
+entity "item_peca" as itempeca {
+  * id : BIGSERIAL <<PK>>
+  --
+  * ordem_servico_id : BIGINT <<FK>>
+  * peca_id : BIGINT <<FK>>
+  * quantidade : INT
+  * valor_unitario : NUMERIC(10,2)
+}
+
+entity "pagamento" as pagamento {
+  * id : BIGSERIAL <<PK>>
+  --
+  * ordem_servico_id : BIGINT <<FK>>
+  * data_hora : TIMESTAMPTZ
+  * valor : NUMERIC(10,2)
+  * forma : VARCHAR(20)
+  codigo_autorizacao : VARCHAR(60)
+}
+
+entity "notificacao" as notificacao {
+  * id : BIGSERIAL <<PK>>
+  --
+  * cliente_id : BIGINT <<FK>>
+  * assunto : VARCHAR(120)
+  * mensagem : TEXT
+  * data_envio : TIMESTAMPTZ
+  * enviada : BOOLEAN
+}
+
+cliente ||--|{ veiculo
+cliente ||--o{ agendamento
+cliente ||--o{ notificacao
+veiculo ||--o{ agendamento
+veiculo ||--o{ os
+funcionario ||--o{ agendamento : mecânico
+funcionario ||--o{ os : mecânico
+servico ||--o{ agendamento
+servico ||--o{ itemserv
+peca ||--o{ itempeca
+agendamento |o--o| os
+os ||--o| orcamento
+os ||--|{ itemserv
+os ||--o{ itempeca
+os ||--o{ pagamento
+@enduml

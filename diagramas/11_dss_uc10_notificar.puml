@@ -1,0 +1,27 @@
+@startuml 11_dss_uc10_notificar
+title DSS - UC-10 Notificar Cliente
+skinparam sequenceMessageAlign center
+
+participant ":Sistema\nOficinaTech" as sistema
+actor "Serviço de\nE-mail" as email
+
+[-> sistema : evento de negócio\n(agendamento confirmado, orçamento emitido,\nserviço concluído, pagamento registrado)
+activate sistema
+note right of sistema
+  Caso de uso incluído pelos
+  UC-02, UC-04, UC-06 e UC-07
+end note
+sistema -> sistema : montarMensagem(evento, dados)
+sistema -> email : enviar(destinatario, assunto, corpo)
+activate email
+
+alt envio bem-sucedido
+  email --> sistema : confirmacaoDeEnvio
+  sistema -> sistema : marcarNotificacaoEnviada()
+else falha no envio
+  email --> sistema : erro
+  deactivate email
+  sistema -> sistema : agendarReenvio()
+end
+deactivate sistema
+@enduml

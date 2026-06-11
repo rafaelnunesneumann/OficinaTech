@@ -1,0 +1,49 @@
+@startuml 23_seq_uc07_pagamento
+title Diagrama de Sequência (Projeto) - Realização do UC-07 Registrar Pagamento
+
+actor "Atendente" as atendente
+participant ":PagamentoController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":PagamentoService" as psvc
+participant ":GatewayPagamentoAdapter" as gwadp
+participant "Gateway de\nPagamento" as gw <<externo>>
+participant "os:OrdemServico" as os
+participant ":PagamentoRepository" as prepo
+participant ":NotificacaoService" as notif
+
+atendente -> ctrl : POST /ordens-servico/{id}/pagamentos\n{forma, valor, dadosCartao}
+activate ctrl
+ctrl -> facade : registrarPagamento(dto)
+activate facade
+facade -> psvc : registrar(osId, forma, valor, dadosCartao)
+activate psvc
+psvc -> os : calcularSaldoDevedor()
+activate os
+os --> psvc : saldo
+deactivate os
+note right of psvc : OS FINALIZADA\ne valor = saldo devedor
+
+alt forma = CARTAO
+  psvc -> gwadp : autorizar(valor, dadosCartao)
+  activate gwadp
+  gwadp -> gw : POST /transacoes
+  activate gw
+  gw --> gwadp : codigoAutorizacao
+  deactivate gw
+  gwadp --> psvc : codigoAutorizacao
+  deactivate gwadp
+end
+
+psvc -> prepo : save(pagamento)
+psvc -> os : faturar()
+activate os
+os --> psvc : status = FATURADA
+deactivate os
+psvc --> facade : pagamento
+deactivate psvc
+facade ->> notif : enviarRecibo(cliente, pagamento)
+facade --> ctrl : PagamentoDTO
+deactivate facade
+ctrl --> atendente : 201 Created (recibo)
+deactivate ctrl
+@enduml

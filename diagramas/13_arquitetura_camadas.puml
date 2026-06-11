@@ -1,0 +1,75 @@
+@startuml 13_arquitetura_camadas
+!pragma layout smetana
+title Arquitetura OficinaTech - Visão Lógica em Camadas
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Navegador\n(SPA React)" as browser
+
+node "Load Balancer (Nginx)" as lb
+
+package "Instância da Aplicação (Spring Boot) - replicada N vezes" {
+  package "Camada de Apresentação" {
+    [AgendamentoController]
+    [OrdemServicoController]
+    [PagamentoController]
+    [RelatorioController]
+  }
+  package "Camada Facade" {
+    [OficinaFacade] <<Facade>>
+  }
+  package "Camada de Serviços de Negócio" {
+    [AgendamentoService]
+    [OrdemServicoService]
+    [OrcamentoService]
+    [PagamentoService]
+    [EstoqueService]
+    [NotificacaoService]
+  }
+  package "Camada de Persistência" {
+    [Repositórios\n(Spring Data JPA)] as repos
+  }
+}
+
+database "PostgreSQL\n(primary + réplica)" as db
+database "Redis\n(cache/sessões)" as redis
+cloud "Gateway de\nPagamento" as gw
+cloud "Serviço de\nE-mail" as mail
+
+browser --> lb : HTTPS
+lb --> [AgendamentoController]
+lb --> [OrdemServicoController]
+lb --> [PagamentoController]
+lb --> [RelatorioController]
+
+[AgendamentoController] --> [OficinaFacade]
+[OrdemServicoController] --> [OficinaFacade]
+[PagamentoController] --> [OficinaFacade]
+[RelatorioController] --> [OficinaFacade]
+
+[OficinaFacade] --> [AgendamentoService]
+[OficinaFacade] --> [OrdemServicoService]
+[OficinaFacade] --> [OrcamentoService]
+[OficinaFacade] --> [PagamentoService]
+[OficinaFacade] --> [EstoqueService]
+[OficinaFacade] --> [NotificacaoService]
+
+[AgendamentoService] --> repos
+[OrdemServicoService] --> repos
+[OrcamentoService] --> repos
+[PagamentoService] --> repos
+[EstoqueService] --> repos
+
+repos --> db
+[AgendamentoService] --> redis : cache de agenda
+[PagamentoService] --> gw : REST
+[NotificacaoService] --> mail : SMTP/API
+
+note right of [OficinaFacade]
+  Padrão GoF Facade:
+  ponto de entrada único da lógica
+  de negócio; orquestra serviços e
+  demarca transações. Controllers
+  não conhecem os serviços internos.
+end note
+@enduml

@@ -1,0 +1,45 @@
+@startuml 01_casos_de_uso
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Cliente" as cliente
+actor "Atendente" as atendente
+actor "Mecânico" as mecanico
+actor "Gerente" as gerente
+actor "Gateway de\nPagamento" as gateway <<sistema externo>>
+actor "Serviço de\nE-mail" as email <<sistema externo>>
+
+rectangle "OficinaTech - Sistema de Gestão de Oficina Mecânica" {
+  usecase "UC-01\nManter Cadastro de\nClientes e Veículos" as UC01
+  usecase "UC-02\nAgendar Serviço" as UC02
+  usecase "UC-03\nAbrir Ordem de Serviço" as UC03
+  usecase "UC-04\nElaborar Orçamento" as UC04
+  usecase "UC-05\nAprovar Orçamento" as UC05
+  usecase "UC-06\nExecutar Serviço" as UC06
+  usecase "UC-07\nRegistrar Pagamento" as UC07
+  usecase "UC-08\nGerenciar Estoque\nde Peças" as UC08
+  usecase "UC-09\nGerar Relatórios\nGerenciais" as UC09
+  usecase "UC-10\nNotificar Cliente" as UC10
+}
+
+cliente --> UC02
+cliente --> UC05
+atendente --> UC01
+atendente --> UC02
+atendente --> UC03
+atendente --> UC07
+mecanico --> UC04
+mecanico --> UC06
+gerente --> UC08
+gerente --> UC09
+
+UC02 ..> UC10 : <<include>>
+UC04 ..> UC10 : <<include>>
+UC06 ..> UC10 : <<include>>
+UC07 ..> UC10 : <<include>>
+
+UC07 --> gateway
+UC10 --> email
+@enduml

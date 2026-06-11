@@ -1,0 +1,51 @@
+@startuml 15_implantacao
+!pragma layout smetana
+title Diagrama de Implantação - OficinaTech
+
+node "Dispositivo do Usuário" as userdev {
+  artifact "SPA React\n(navegador)" as spa
+}
+
+node "Servidor de Borda" <<server>> as edge {
+  node "Nginx" <<load balancer>> as lb
+}
+
+node "Servidor de Aplicação 1" <<server>> as app1 {
+  node "Docker" as d1 {
+    artifact "oficinatech-api.jar\n(Spring Boot)" as jar1
+  }
+}
+
+node "Servidor de Aplicação 2..N" <<server>> as app2 {
+  node "Docker" as d2 {
+    artifact "oficinatech-api.jar\n(Spring Boot)" as jar2
+  }
+}
+
+node "Servidor de Banco de Dados" <<server>> as dbsrv {
+  database "PostgreSQL 16\n(primary)" as pg
+  database "PostgreSQL 16\n(réplica de leitura)" as pgr
+}
+
+node "Servidor de Cache" <<server>> as cachesrv {
+  database "Redis" as redis
+}
+
+cloud "Internet" as net
+cloud "Gateway de Pagamento\n(SaaS)" as gw
+cloud "Serviço de E-mail\n(SaaS)" as mail
+
+spa --> net : HTTPS
+net --> lb : HTTPS (443)
+lb --> jar1 : HTTP (8080)\nround-robin
+lb --> jar2 : HTTP (8080)\nround-robin
+jar1 --> pg : JDBC (5432)
+jar2 --> pg : JDBC (5432)
+jar1 --> pgr : JDBC (leituras\nde relatório)
+jar2 --> pgr : JDBC
+pg --> pgr : replicação\nassíncrona
+jar1 --> redis : RESP (6379)
+jar2 --> redis : RESP (6379)
+jar1 --> gw : HTTPS/REST
+jar1 --> mail : SMTP/API
+@enduml

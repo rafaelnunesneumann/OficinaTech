@@ -1,0 +1,29 @@
+@startuml 06_dss_uc05_aprovar_orcamento
+title DSS - UC-05 Aprovar Orçamento
+skinparam sequenceMessageAlign center
+
+actor "Cliente" as cliente
+participant ":Sistema\nOficinaTech" as sistema
+
+cliente -> sistema : consultarOrcamento(osId)
+activate sistema
+sistema --> cliente : detalhesOrcamento(itens, pecas, valorTotal, validade)
+deactivate sistema
+
+alt Cliente aprova
+  cliente -> sistema : aprovarOrcamento(orcamentoId, clienteId)
+  activate sistema
+  note right of sistema
+    Verifica se orçamento
+    não está expirado (7 dias)
+  end note
+  sistema --> cliente : orcamentoAprovado(osLiberadaParaExecucao)
+  sistema ->> sistema : notificarMecanico()
+  deactivate sistema
+else Cliente recusa
+  cliente -> sistema : recusarOrcamento(orcamentoId, motivo)
+  activate sistema
+  sistema --> cliente : orcamentoRecusado(osCancelada)
+  deactivate sistema
+end
+@enduml

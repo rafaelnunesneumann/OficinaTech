@@ -1,0 +1,42 @@
+@startuml 21_seq_uc05_aprovar
+title Diagrama de Sequência (Projeto) - Realização do UC-05 Aprovar Orçamento
+
+actor "Cliente" as cliente
+participant ":OrdemServicoController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":OrcamentoService" as osvc
+participant ":OrcamentoRepository" as orepo
+participant "orc:Orcamento" as orc
+participant "os:OrdemServico" as os
+participant ":NotificacaoService" as notif
+
+cliente -> ctrl : PUT /orcamentos/{id}/aprovacao
+activate ctrl
+ctrl -> facade : aprovarOrcamento(orcamentoId, clienteId)
+activate facade
+facade -> osvc : aprovar(orcamentoId, clienteId)
+activate osvc
+osvc -> orepo : findById(orcamentoId)
+activate orepo
+orepo --> osvc : orc
+deactivate orepo
+osvc -> orc : estaExpirado()
+activate orc
+orc --> osvc : false
+note right of orc : Validade de 7 dias
+osvc -> orc : aprovar()
+orc -> os : aprovar()
+activate os
+os --> orc : status = APROVADA
+deactivate os
+orc --> osvc
+deactivate orc
+osvc -> orepo : save(orc)
+osvc --> facade : orcamentoAprovado
+deactivate osvc
+facade ->> notif : notificarMecanico(os)
+facade --> ctrl : OrcamentoDTO
+deactivate facade
+ctrl --> cliente : 200 OK
+deactivate ctrl
+@enduml

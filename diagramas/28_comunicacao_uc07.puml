@@ -1,0 +1,27 @@
+@startuml 28_comunicacao_uc07
+!pragma layout smetana
+title Diagrama de Comunicação - UC-07 Registrar Pagamento
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+left to right direction
+
+actor "Atendente" as atendente
+rectangle ":PagamentoController" as ctrl
+rectangle ":OficinaFacade" as facade
+rectangle ":PagamentoService" as psvc
+rectangle ":GatewayPagamentoAdapter" as gwadp
+rectangle "os:OrdemServico" as os
+rectangle ":PagamentoRepository" as prepo
+rectangle ":NotificacaoService" as notif
+
+atendente --> ctrl : 1: registrarPagamento(osId,\nforma, valor, dadosCartao)
+ctrl --> facade : 2: registrarPagamento(dto)
+facade --> psvc : 3: registrar(osId, forma,\nvalor, dadosCartao)
+psvc --> os : 3.1: calcularSaldoDevedor()\n3.4: faturar()
+psvc --> gwadp : 3.2: [forma=CARTAO]\nautorizar(valor, dadosCartao)
+psvc --> prepo : 3.3: save(pagamento)
+facade --> notif : 4: enviarRecibo(cliente, pagamento)
+@enduml

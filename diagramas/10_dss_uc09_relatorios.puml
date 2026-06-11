@@ -1,0 +1,26 @@
+@startuml 10_dss_uc09_relatorios
+title DSS - UC-09 Gerar Relatórios Gerenciais
+skinparam sequenceMessageAlign center
+
+actor "Gerente" as gerente
+participant ":Sistema\nOficinaTech" as sistema
+
+gerente -> sistema : gerarRelatorio(tipo, periodo, filtros)
+activate sistema
+note right of sistema
+  Tipos: faturamento por serviço,
+  produtividade por mecânico,
+  serviços mais demandados.
+  Operação de consulta: não altera
+  o estado do sistema.
+end note
+sistema --> gerente : relatorio(serieDeDados, totais, comparativos)
+deactivate sistema
+
+opt exportação
+  gerente -> sistema : exportarRelatorio(formato)
+  activate sistema
+  sistema --> gerente : arquivo(PDF/planilha)
+  deactivate sistema
+end
+@enduml

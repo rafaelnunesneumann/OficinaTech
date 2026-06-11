@@ -1,0 +1,22 @@
+@startuml 09_dss_uc08_estoque
+title DSS - UC-08 Gerenciar Estoque de Peças
+skinparam sequenceMessageAlign center
+
+actor "Gerente" as gerente
+participant ":Sistema\nOficinaTech" as sistema
+
+gerente -> sistema : cadastrarPeca(codigo, descricao,\nprecoVenda, estoqueMinimo)
+activate sistema
+note right of sistema : Valida código único
+sistema --> gerente : pecaCadastrada(pecaId)
+deactivate sistema
+
+gerente -> sistema : registrarEntradaEstoque(pecaId,\nquantidade, custoUnitario)
+activate sistema
+sistema --> gerente : estoqueAtualizado(quantidadeAtual)
+
+opt quantidadeAtual < estoqueMinimo
+  sistema --> gerente : alertaEstoqueBaixo(peca)
+end
+deactivate sistema
+@enduml

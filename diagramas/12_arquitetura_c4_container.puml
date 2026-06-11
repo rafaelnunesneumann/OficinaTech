@@ -1,0 +1,35 @@
+@startuml 12_arquitetura_c4_container
+!pragma layout smetana
+!include <C4/C4_Container>
+
+title Arquitetura OficinaTech - Diagrama de Contêineres (C4 Model)
+
+Person(cliente, "Cliente", "Proprietário do veículo")
+Person(funcionario, "Funcionário", "Atendente / Mecânico / Gerente")
+
+System_Boundary(oficinatech, "OficinaTech") {
+  Container(spa, "Aplicação Web (SPA)", "React", "Interface web responsiva para clientes e funcionários")
+  Container(lb, "Load Balancer", "Nginx", "Terminação TLS; distribui requisições entre as instâncias da API (round-robin + health checks)")
+  Container(api1, "API REST - Instância 1", "Spring Boot / Java 21", "Camadas: Controllers → Facade → Serviços → Repositórios")
+  Container(api2, "API REST - Instância 2..N", "Spring Boot / Java 21", "Instâncias idênticas e stateless (escalabilidade horizontal)")
+  ContainerDb(db, "Banco de Dados", "PostgreSQL 16 (primary + réplica)", "Clientes, veículos, OS, orçamentos, estoque, pagamentos")
+  ContainerDb(cache, "Cache / Sessões", "Redis", "Cache de catálogo e agenda; tokens de sessão (mantém a API stateless)")
+}
+
+System_Ext(gateway, "Gateway de Pagamento", "Autoriza e captura transações de cartão")
+System_Ext(email, "Serviço de E-mail", "Envio de notificações (SMTP/API)")
+
+Rel(cliente, spa, "Usa", "HTTPS")
+Rel(funcionario, spa, "Usa", "HTTPS")
+Rel(spa, lb, "Consome API", "JSON/HTTPS")
+Rel(lb, api1, "Encaminha requisições", "HTTP")
+Rel(lb, api2, "Encaminha requisições", "HTTP")
+Rel(api1, db, "Lê/grava", "JDBC")
+Rel(api2, db, "Lê/grava", "JDBC")
+Rel(api1, cache, "Lê/grava", "RESP")
+Rel(api2, cache, "Lê/grava", "RESP")
+Rel(api1, gateway, "Autoriza pagamentos", "HTTPS/REST")
+Rel(api1, email, "Envia notificações", "SMTP/API")
+
+SHOW_LEGEND()
+@enduml

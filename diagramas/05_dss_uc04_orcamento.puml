@@ -1,0 +1,30 @@
+@startuml 05_dss_uc04_orcamento
+title DSS - UC-04 Elaborar Orçamento
+skinparam sequenceMessageAlign center
+
+actor "Mecânico" as mecanico
+participant ":Sistema\nOficinaTech" as sistema
+
+mecanico -> sistema : registrarDiagnostico(osId, descricaoTecnica)
+activate sistema
+sistema --> mecanico : diagnosticoRegistrado
+deactivate sistema
+
+loop para cada serviço/peça necessários
+  mecanico -> sistema : adicionarItemOrcamento(osId, item, quantidade)
+  activate sistema
+  sistema --> mecanico : itemAdicionado(subtotal)
+  deactivate sistema
+end
+
+mecanico -> sistema : emitirOrcamento(osId)
+activate sistema
+note right of sistema
+  Calcula valor total;
+  validade de 7 dias;
+  OS aguarda aprovação
+end note
+sistema --> mecanico : orcamentoEmitido(valorTotal, validade)
+sistema ->> sistema : notificarCliente(orcamentoDisponivel)
+deactivate sistema
+@enduml

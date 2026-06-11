@@ -1,0 +1,22 @@
+@startuml 04_dss_uc03_abrir_os
+title DSS - UC-03 Abrir Ordem de Serviço
+skinparam sequenceMessageAlign center
+
+actor "Atendente" as atendente
+participant ":Sistema\nOficinaTech" as sistema
+
+atendente -> sistema : registrarChegada(agendamentoId)
+activate sistema
+sistema --> atendente : agendamentoEmAtendimento
+deactivate sistema
+
+atendente -> sistema : abrirOrdemServico(agendamentoId,\ndescricaoProblema)
+activate sistema
+note right of sistema
+  Vincula veículo e mecânico
+  do agendamento; gera número
+  sequencial da OS
+end note
+sistema --> atendente : osAberta(numero, mecanico, status=ABERTA)
+deactivate sistema
+@enduml

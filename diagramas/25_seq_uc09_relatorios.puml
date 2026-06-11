@@ -1,0 +1,31 @@
+@startuml 25_seq_uc09_relatorios
+title Diagrama de Sequência (Projeto) - Realização do UC-09 Gerar Relatórios Gerenciais
+
+actor "Gerente" as gerente
+participant ":RelatorioController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":RelatorioService" as svc
+participant ":RelatorioRepository" as repo
+database "PostgreSQL\n(réplica de leitura)" as db
+
+gerente -> ctrl : GET /relatorios/faturamento\n?inicio=...&fim=...&agruparPor=servico
+activate ctrl
+ctrl -> facade : gerarRelatorio(filtros)
+activate facade
+facade -> svc : faturamentoPorPeriodo(inicio, fim, agrupamento)
+activate svc
+note right of svc : Consultas direcionadas à\nréplica de leitura para não\nimpactar as operações da oficina
+svc -> repo : consultarFaturamento(inicio, fim, agrupamento)
+activate repo
+repo -> db : SELECT ... GROUP BY ...
+db --> repo : linhas agregadas
+repo --> svc : projeções (DTO)
+deactivate repo
+svc -> svc : montarRelatorio(projecoes,\ntotais, comparativos)
+svc --> facade : RelatorioDTO
+deactivate svc
+facade --> ctrl : RelatorioDTO
+deactivate facade
+ctrl --> gerente : 200 OK\n{série, totais, gráfico}
+deactivate ctrl
+@enduml

@@ -1,0 +1,48 @@
+@startuml 20_seq_uc04_orcamento
+title Diagrama de Sequência (Projeto) - Realização do UC-04 Elaborar Orçamento
+
+actor "Mecânico" as mecanico
+participant ":OrcamentoController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":OrcamentoService" as svc
+participant ":OrdemServicoRepository" as osrepo
+participant "os:OrdemServico" as os
+participant "orc:Orcamento" as orc
+participant ":NotificacaoService" as notif
+
+mecanico -> ctrl : POST /ordens-servico/{id}/orcamento\n{itensServico[], itensPeca[]}
+activate ctrl
+ctrl -> facade : registrarOrcamento(dto)
+activate facade
+facade -> svc : registrar(osId, itens)
+activate svc
+svc -> osrepo : findById(osId)
+activate osrepo
+osrepo --> svc : os
+deactivate osrepo
+
+loop para cada item de serviço/peça
+  svc -> os : adicionarItem(item)
+end
+
+svc -> orc ** : criar(os, validade = 7 dias)
+activate orc
+orc -> orc : calcularValorTotal()
+orc --> svc : orc [PENDENTE]
+deactivate orc
+svc -> os : aguardarAprovacao()
+activate os
+os --> svc : status = AGUARDANDO_APROVACAO
+deactivate os
+svc -> osrepo : save(os)
+svc --> facade : orc
+deactivate svc
+facade ->> notif : enviarOrcamento(cliente, orc)
+activate notif
+notif -->> facade
+deactivate notif
+facade --> ctrl : OrcamentoDTO
+deactivate facade
+ctrl --> mecanico : 201 Created\n{valorTotal, validade}
+deactivate ctrl
+@enduml

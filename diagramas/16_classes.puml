@@ -1,0 +1,209 @@
+@startuml 16_classes
+!pragma layout smetana
+title Diagrama de Classes - OficinaTech
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "dominio" {
+
+  class Cliente {
+    - id : Long
+    - nome : String
+    - cpf : String
+    - telefone : String
+    - email : String
+    + adicionarVeiculo(v : Veiculo)
+  }
+
+  class Veiculo {
+    - id : Long
+    - placa : String
+    - marca : String
+    - modelo : String
+    - ano : int
+    - quilometragem : int
+  }
+
+  class Agendamento {
+    - id : Long
+    - dataHora : LocalDateTime
+    - status : StatusAgendamento
+    + confirmar()
+    + cancelar()
+    + iniciarAtendimento()
+  }
+
+  class OrdemServico {
+    - id : Long
+    - numero : String
+    - dataAbertura : LocalDateTime
+    - descricaoProblema : String
+    - status : StatusOS
+    - versao : long
+    + calcularValorTotal() : BigDecimal
+    + calcularSaldoDevedor() : BigDecimal
+    + aprovar()
+    + finalizar()
+    + faturar()
+  }
+
+  class Orcamento {
+    - id : Long
+    - dataEmissao : LocalDateTime
+    - dataValidade : LocalDateTime
+    - dataAprovacao : LocalDateTime
+    - valorTotal : BigDecimal
+    - status : StatusOrcamento
+    + aprovar()
+    + recusar(motivo : String)
+    + estaExpirado() : boolean
+  }
+
+  class ItemServico {
+    - id : Long
+    - quantidade : int
+    - valorUnitario : BigDecimal
+    + subtotal() : BigDecimal
+  }
+
+  class ItemPeca {
+    - id : Long
+    - quantidade : int
+    - valorUnitario : BigDecimal
+    + subtotal() : BigDecimal
+  }
+
+  class Servico {
+    - id : Long
+    - descricao : String
+    - precoBase : BigDecimal
+    - tempoEstimadoMin : int
+  }
+
+  class Peca {
+    - id : Long
+    - codigo : String
+    - descricao : String
+    - precoVenda : BigDecimal
+    - quantidadeEstoque : int
+    - estoqueMinimo : int
+    - versao : long
+    + baixarEstoque(qtd : int)
+    + reporEstoque(qtd : int)
+  }
+
+  class Pagamento {
+    - id : Long
+    - dataHora : LocalDateTime
+    - valor : BigDecimal
+    - forma : FormaPagamento
+    - codigoAutorizacao : String
+  }
+
+  class Notificacao {
+    - id : Long
+    - dataEnvio : LocalDateTime
+    - assunto : String
+    - mensagem : String
+    - enviada : boolean
+  }
+
+  abstract class Funcionario {
+    - id : Long
+    - nome : String
+    - cpf : String
+    - login : String
+    - senhaHash : String
+  }
+  class Atendente
+  class Mecanico {
+    - especialidade : String
+  }
+  class Gerente
+
+  enum StatusAgendamento {
+    SOLICITADO
+    CONFIRMADO
+    EM_ATENDIMENTO
+    CONCLUIDO
+    CANCELADO
+    NAO_COMPARECEU
+  }
+  enum StatusOS {
+    ABERTA
+    EM_DIAGNOSTICO
+    AGUARDANDO_APROVACAO
+    APROVADA
+    EM_EXECUCAO
+    AGUARDANDO_PECAS
+    FINALIZADA
+    FATURADA
+    ENTREGUE
+    CANCELADA
+  }
+  enum StatusOrcamento {
+    PENDENTE
+    APROVADO
+    RECUSADO
+    EXPIRADO
+  }
+  enum FormaPagamento {
+    DINHEIRO
+    PIX
+    CARTAO_CREDITO
+    CARTAO_DEBITO
+  }
+
+  Funcionario <|-- Atendente
+  Funcionario <|-- Mecanico
+  Funcionario <|-- Gerente
+
+  Cliente "1" -- "1..*" Veiculo : possui >
+  Cliente "1" -- "0..*" Agendamento : solicita >
+  Veiculo "1" -- "0..*" Agendamento
+  Veiculo "1" -- "0..*" OrdemServico : gera >
+  Agendamento "0..1" -- "0..1" OrdemServico : origina >
+  Agendamento "0..*" -- "1" Mecanico : alocado a >
+  Agendamento "0..*" -- "1" Servico
+  OrdemServico "0..*" -- "1" Mecanico : responsável >
+  OrdemServico "1" *-- "1..*" ItemServico
+  OrdemServico "1" *-- "0..*" ItemPeca
+  OrdemServico "1" -- "0..1" Orcamento
+  OrdemServico "1" -- "0..*" Pagamento
+  ItemServico "0..*" -- "1" Servico : refere-se a >
+  ItemPeca "0..*" -- "1" Peca : refere-se a >
+  Cliente "1" -- "0..*" Notificacao : recebe >
+}
+
+package "aplicacao" {
+  class OficinaFacade <<Facade>> {
+    + confirmarAgendamento(...)
+    + abrirOrdemServico(...)
+    + registrarOrcamento(...)
+    + aprovarOrcamento(...)
+    + registrarExecucao(...)
+    + registrarPagamento(...)
+    + gerarRelatorio(...)
+  }
+  class AgendamentoService
+  class OrdemServicoService
+  class OrcamentoService
+  class PagamentoService
+  class EstoqueService
+  class NotificacaoService
+
+  OficinaFacade o--> AgendamentoService
+  OficinaFacade o--> OrdemServicoService
+  OficinaFacade o--> OrcamentoService
+  OficinaFacade o--> PagamentoService
+  OficinaFacade o--> EstoqueService
+  OficinaFacade o--> NotificacaoService
+}
+
+AgendamentoService ..> Agendamento : <<manipula>>
+OrdemServicoService ..> OrdemServico : <<manipula>>
+OrcamentoService ..> Orcamento : <<manipula>>
+PagamentoService ..> Pagamento : <<manipula>>
+EstoqueService ..> Peca : <<manipula>>
+NotificacaoService ..> Notificacao : <<manipula>>
+@enduml

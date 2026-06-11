@@ -1,0 +1,58 @@
+@startuml 22_seq_uc06_executar
+title Diagrama de Sequência (Projeto) - Realização do UC-06 Executar Serviço
+
+actor "Mecânico" as mecanico
+participant ":OrdemServicoController" as ctrl
+participant ":OficinaFacade" as facade
+participant ":OrdemServicoService" as svc
+participant ":EstoqueService" as est
+participant "peca:Peca" as peca
+participant "os:OrdemServico" as os
+participant ":NotificacaoService" as notif
+
+mecanico -> ctrl : POST /ordens-servico/{id}/execucao\n{pecaId, quantidade}
+activate ctrl
+ctrl -> facade : registrarExecucao(dto)
+activate facade
+facade -> svc : aplicarPeca(osId, pecaId, qtd)
+activate svc
+svc -> est : baixarEstoque(pecaId, qtd)
+activate est
+est -> peca : baixarEstoque(qtd)
+activate peca
+
+alt estoque suficiente
+  peca --> est : ok
+  est --> svc : baixaConfirmada
+  svc -> os : adicionarItemPeca(peca, qtd)
+else estoque insuficiente
+  peca --> est : EstoqueInsuficienteException
+  deactivate peca
+  est --> svc : falha
+  deactivate est
+  svc -> os : aguardarPecas()
+  activate os
+  os --> svc : status = AGUARDANDO_PECAS
+  deactivate os
+end
+
+svc --> facade : situacaoAtualizada
+deactivate svc
+
+opt todos os serviços concluídos
+  facade -> svc : finalizar(osId)
+  activate svc
+  svc -> os : finalizar()
+  activate os
+  os --> svc : status = FINALIZADA
+  deactivate os
+  svc --> facade : osFinalizada
+  deactivate svc
+  facade ->> notif : avisarServicoConcluido(cliente)
+end
+
+facade --> ctrl : OrdemServicoDTO
+deactivate facade
+ctrl --> mecanico : 200 OK
+deactivate ctrl
+@enduml

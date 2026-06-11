@@ -1,0 +1,24 @@
+@startuml 27_comunicacao_uc02
+!pragma layout smetana
+title Diagrama de Comunicação - UC-02 Agendar Serviço
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+left to right direction
+
+actor "Cliente" as cliente
+rectangle ":AgendamentoController" as ctrl
+rectangle ":OficinaFacade" as facade
+rectangle ":AgendamentoService" as svc
+rectangle ":AgendamentoRepository" as repo
+rectangle ":NotificacaoService" as notif
+
+cliente --> ctrl : 1: confirmarAgendamento(dados)
+ctrl --> facade : 2: confirmarAgendamento(dto)
+facade --> svc : 3: confirmar(clienteId, veiculoId,\nservicoId, dataHora)
+svc --> repo : 3.1: existeConflito(dataHora)\n3.3: save(agendamento)
+svc --> svc : 3.2: alocarMecanico(dataHora)
+facade --> notif : 4: enviarConfirmacao(agendamento)
+@enduml
