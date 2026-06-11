@@ -68,6 +68,7 @@ Os 10 casos de uso especificados no projeto:
 
 * **Diagramação:** [PlantUML](https://plantuml.com/)
 * **Notações:** UML 2.5 e [C4 Model](https://c4model.com/) (nível de contêineres)
+* **Documento:** [Documentação completa em PDF](Trabalho%202%20-%20OficinaTech.docx.pdf)
 
 ### 🏗 Stack proposta na arquitetura (não implementada)
 
@@ -91,16 +92,14 @@ A arquitetura segue o estilo **cliente-servidor em camadas com escalabilidade ho
 
 ### Principais diagramas
 
-Os fontes PlantUML de cada diagrama estão em [`diagramas/`](diagramas/):
-
-| Diagrama | Fonte `.puml` |
-| :--- | :--- |
-| Visão de Contêineres (C4) | [`12_arquitetura_c4_container.puml`](diagramas/12_arquitetura_c4_container.puml) |
-| Camadas + Load Balancer + Facade | [`13_arquitetura_camadas.puml`](diagramas/13_arquitetura_camadas.puml) |
-| Modelo de Dados (ER) | [`31_modelo_er.puml`](diagramas/31_modelo_er.puml) |
-| Diagrama de Classes | [`16_classes.puml`](diagramas/16_classes.puml) |
-| Implantação (Deploy) | [`15_implantacao.puml`](diagramas/15_implantacao.puml) |
-| Estados da Ordem de Serviço | [`29_estados_ordem_servico.puml`](diagramas/29_estados_ordem_servico.puml) |
+| Diagrama de Arquitetura | Detalhe da Arquitetura |
+| :---: | :---: |
+| **Visão de Contêineres (C4)** | **Camadas + Load Balancer + Facade** |
+| <img src="diagramas/png/12_arquitetura_c4_container.png" alt="Diagrama de Contêineres C4" width="400px"> | <img src="diagramas/png/13_arquitetura_camadas.png" alt="Visão em camadas com Facade" width="400px"> |
+| **Modelo de Dados (ER)** | **Diagrama de Classes** |
+| <img src="diagramas/png/31_modelo_er.png" alt="Modelo Entidade-Relacionamento" width="400px"> | <img src="diagramas/png/16_classes.png" alt="Diagrama de Classes" width="400px"> |
+| **Implantação (Deploy)** | **Estados da Ordem de Serviço** |
+| <img src="diagramas/png/15_implantacao.png" alt="Diagrama de Implantação" width="400px"> | <img src="diagramas/png/29_estados_ordem_servico.png" alt="Diagrama de Estados da OS" width="400px"> |
 
 ---
 
@@ -125,14 +124,14 @@ Os fontes PlantUML de cada diagrama estão em [`diagramas/`](diagramas/):
 
 ## 🔍 Como Visualizar os Diagramas
 
-Os 31 fontes `.puml` estão em [`diagramas/`](diagramas/). Para renderizá-los:
+Os 31 fontes `.puml` estão em [`diagramas/`](diagramas/) e os PNGs já renderizados em [`diagramas/png/`](diagramas/png/). Para regerar a partir dos fontes:
 
 * **Online (sem instalação):** cole o conteúdo do `.puml` em <https://www.plantuml.com/plantuml>;
 * **VS Code:** instale a extensão *PlantUML* + [Graphviz](https://graphviz.org/download/) e use `Alt+D` para preview;
 * **Linha de comando:**
 
 ```bash
-java -jar plantuml.jar diagramas/*.puml
+java -jar plantuml.jar -tpng -o png diagramas/*.puml
 ```
 
 ---
@@ -141,12 +140,14 @@ java -jar plantuml.jar diagramas/*.puml
 
 ```
 .
-├── README.md            # 📘 Este arquivo.
-└── diagramas/           # 📜 Fontes PlantUML (31 diagramas .puml)
+├── README.md                          # 📘 Este arquivo.
+├── Trabalho 2 - OficinaTech.docx.pdf  # 📄 Documentação completa do projeto (PDF)
+└── diagramas/                         # 📜 Fontes PlantUML (31 diagramas .puml)
     ├── 01_casos_de_uso.puml
     ├── 02_dss_uc01_cadastro.puml
     ├── ...
-    └── 31_modelo_er.puml
+    ├── 31_modelo_er.puml
+    └── png/                           # 🖼️ Diagramas renderizados (31 .png)
 ```
 
 ---
